@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabiano Multimarcas | Loja Oficial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & Oswald -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        fcmDark: '#0b1120',
+                        fcmBlue: '#1d4ed8',
+                        fcmBlueHover: '#1e40af',
+                        fcmRed: '#dc2626',
+                        fcmRedHover: '#b91c1c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Barra de rolagem horizontal suave e discreta para as fileiras de produtos */
+        .scroll-row::-webkit-scrollbar {
+            height: 6px;
+        }
+        .scroll-row::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+        .scroll-row::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        .scroll-row::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Garante que o texto digitado nos campos fique sempre preto */
+        input, textarea, select {
+            color: #09090b !important;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #71717a !important;
+        }
+    </style>
+</head>
+<body class="bg-[#090d16] text-white font-sans antialiased" style="background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 20px 20px;">
+    <header class="bg-[#0b1120]/95 backdrop-blur-md border-b border-white/10 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Logo + Nome da Loja -->
+            <button type="button" onclick="irParaInicio()" class="flex items-center gap-2.5 sm:gap-3 group cursor-pointer shrink-0 text-left" aria-label="Início Fabiano Multimarcas">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-white shadow-sm border border-white/20 group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
+                    <img id="img-logo-header" src="img/logo-fcm.jpg" alt="Logo Fabiano Multimarcas"
+                         onerror="this.src='https://placehold.co/120x120/0b1120/ffffff?text=FCM'"
+                         class="w-full h-full object-contain">
+                </div>
+                <div class="leading-tight">
+                    <div class="font-display text-lg sm:text-xl font-bold uppercase tracking-tight">
+                        <span class="text-white">FABIANO</span> <span class="text-fcmRed">MULTIMARCAS</span>
+                    </div>
+                    <p class="text-[10px] sm:text-xs text-zinc-400 font-medium">@fabianomultimarcascastus</p>
+                </div>
+            </button>
+
+            <!-- Barra de Busca Desktop -->
+            <div class="hidden md:flex flex-1 max-w-sm relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                <input type="text" id="input-busca" oninput="filtrarBusca(this.value)" placeholder="Buscar kits, camisas, bermudas, tênis..."
+                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-white/20 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue transition-all">
+            </div>
+
+            <!-- Ações Direita: Login & Carrinho -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="area-usuario-header" class="flex items-center gap-2">
+                    <button type="button" onclick="abrirModalLogin()"
+                            class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-user text-blue-400"></i>
+                        <span>Entrar</span>
+                    </button>
+                </div>
+
+                <button type="button" onclick="abrirCarrinho()"
+                        class="relative flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-fcmRed hover:bg-fcmRedHover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer">
+                    <i class="fa-solid fa-bag-shopping text-white"></i>
+                    <span class="hidden sm:inline">Sacola</span>
+                    <span id="badge-carrinho" class="w-5 h-5 rounded-full bg-white text-fcmRed text-[11px] font-bold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu de Categorias em Pílulas -->
+        <div class="border-t border-white/10 bg-[#0f172a]">
+            <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="irParaInicio()" class="px-4 py-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">Início</button>
+                <button type="button" onclick="irParaCatalogo('promocoes')" class="px-4 py-1.5 rounded-full border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-fire"></i><span>Promoções</span>
+                </button>
+                <button type="button" onclick="irParaCatalogo('camisas')" class="px-4 py-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">Camisas</button>
+                <button type="button" onclick="irParaCatalogo('bermudas')" class="px-4 py-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">Bermudas</button>
+                <button type="button" onclick="irParaCatalogo('conjuntos')" class="px-4 py-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">Conjuntos</button>
+                <button type="button" onclick="irParaCatalogo('tenis')" class="px-4 py-1.5 rounded-full border border-white/15 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer">Tênis</button>
+            </div>
+        </div>
+
+        <!-- Busca Mobile -->
+        <div class="md:hidden px-4 pb-3 pt-1">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                <input type="text" id="input-busca-mobile" oninput="filtrarBusca(this.value)" placeholder="Buscar produtos..."
+                       class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-white/20 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+            </div>
+        </div>
+
+        <!-- Barra do Modo Admin (Dono / Super Adm07) -->
+        <div id="barra-admin" class="hidden bg-fcmDark text-white border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="label-modo-admin" class="font-bold uppercase tracking-wide">Modo Admin ativo</span>
+                    <span class="hidden sm:inline text-white/30">|</span>
+                    <span id="saudacao-barra-admin" class="hidden sm:inline text-zinc-300">Bem-vindo</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-admin-logo" onclick="abrirModalLogo()"
+                            class="hidden px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">
+                        <i class="fa-solid fa-image mr-1"></i>Trocar Logo
+                    </button>
+                    <button type="button" id="btn-admin-categorias" onclick="abrirModalCategorias()"
+                            class="hidden px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold cursor-pointer">
+                        <i class="fa-solid fa-layer-group mr-1"></i>Categorias
+                    </button>
+                    <button type="button" onclick="abrirModalWhatsApp()"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                        <i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp
+                    </button>
+                    <button type="button" onclick="abrirModalProduto(null, true)"
+                            class="px-3 py-1.5 rounded-lg bg-fcmRed hover:bg-fcmRedHover text-white font-bold cursor-pointer">
+                        <i class="fa-solid fa-fire mr-1"></i>+ Promoção
+                    </button>
+                    <button type="button" onclick="abrirModalProduto()"
+                            class="px-3 py-1.5 rounded-lg bg-fcmBlue hover:bg-fcmBlueHover text-white font-bold cursor-pointer">
+                        <i class="fa-solid fa-plus mr-1"></i>Novo Produto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         BANNER PRINCIPAL (HERO - MESMO VISUAL DO PRINT)
+    ====================================================================== -->
+    <section id="topo" class="relative bg-[#090d16] text-white overflow-hidden" style="background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 20px 20px;">
+        <!-- Luzes sutilmente coloridas no fundo -->
+        <div class="pointer-events-none absolute top-0 right-0 w-80 h-80 rounded-full bg-fcmRed/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute bottom-0 left-0 w-80 h-80 rounded-full bg-fcmBlue/20 blur-3xl"></div>
+
+        <div class="relative max-w-4xl mx-auto px-4 py-12 sm:py-16 lg:py-20 text-center space-y-6">
+            <!-- Selo Superior -->
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/15 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-200">
+                <span class="w-2 h-2 rounded-full bg-fcmRed"></span>
+                NOVOS CONJUNTOS & SNEAKERS • PRONTA ENTREGA
+            </span>
+
+            <!-- Título Principal -->
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-tight">
+                <span class="block text-white">ESTILO PESADO NA</span>
+                <span class="block text-fcmRed mt-1">FABIANO MULTIMARCAS</span>
+            </h1>
+
+            <!-- Subtítulo -->
+            <p class="text-zinc-300 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                Confira os lançamentos em Conjuntos Tommy Hilfiger, Gucci, Camisas, Bermudas e Tênis Nike TN, Mizuno, New Balance e Puma BMW. Escolha seu tamanho e peça direto pelo WhatsApp!
+            </p>
+
+            <!-- Botões -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <button type="button" onclick="irParaCatalogo('todos')"
+                        class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-fcmRed hover:bg-fcmRedHover text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer">
+                    <span>Ver Catálogo Completo</span>
+                    <i class="fa-solid fa-arrow-down"></i>
+                </button>
+                <a id="link-grupo-vip-whatsapp" href="https://chat.whatsapp.com/DJPFljyt97A5IhdYH6Yx52?s=cl&p=i&ilr=1" target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-sm flex items-center justify-center gap-2 border border-white/15 transition-all">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i>
+                    <span>Grupo VIP WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Card de Seguidores & Informações -->
+            <div class="max-w-md mx-auto mt-8 bg-white/5 backdrop-blur-xs border border-white/10 rounded-3xl p-5 sm:p-6 text-left shadow-2xl">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fcmBlue to-fcmRed flex items-center justify-center text-white text-xl shrink-0 shadow-md">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-white text-lg leading-tight">+15,8 mil seguidores</p>
+                        <p class="text-xs text-zinc-400 mt-0.5">Referência em multimarcas no Potengi</p>
+                    </div>
+                </div>
+                <div class="w-full h-px bg-white/10 my-4"></div>
+                <ul class="space-y-2 text-xs sm:text-sm text-zinc-300">
+                    <li class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-check text-emerald-400"></i>
+                        <span>Conjuntos (P ao GG) e Tênis (38 ao 43)</span>
+                    </li>
+                    <li class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-check text-emerald-400"></i>
+                        <span>Retirada na Rua Itororós, 211 ou Entrega</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         BANNER & VITRINE DE PROMOÇÕES
+    ====================================================================== -->
+    <section id="secao-promocoes" class="max-w-7xl mx-auto px-4 pt-10">
+        <div class="bg-gradient-to-r from-fcmRed to-rose-700 rounded-3xl p-5 sm:p-6 text-white shadow-lg mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-fire"></i>
+                </div>
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide leading-tight">Ofertas em Promoção</h2>
+                    <p class="text-xs sm:text-sm text-red-100">Aproveite os descontos por tempo limitado. Deslize para o lado para ver mais.</p>
+                </div>
+            </div>
+            <button type="button" onclick="irParaCatalogo('promocoes')"
+                    class="px-4 py-2 rounded-xl bg-white text-fcmRed hover:bg-red-50 font-bold text-xs uppercase tracking-wide shrink-0 shadow-sm cursor-pointer">
+                Ver todas ofertas
+            </button>
+        </div>
+
+        <div id="grade-promocoes" class="scroll-row flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
+            <!-- Renderizado via JS -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CATÁLOGO DE PRODUTOS (FILEIRAS HORIZONTAIS POR CATEGORIA)
+    ====================================================================== -->
+    <main id="secao-catalogo" class="max-w-7xl mx-auto px-4 py-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-white tracking-tight">Nosso Catálogo</h2>
+                <p class="text-sm text-zinc-400 mt-1">Escolha a categoria ou deslize para o lado em cada fileira para conferir os modelos.</p>
+            </div>
+        </div>
+
+        <!-- Filtros de Categoria (gerados dinamicamente via JS) -->
+        <div id="filtros-categoria" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-3 mb-6">
+            <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Lista de Seções por Categoria -->
+        <div id="grade-produtos" class="space-y-10">
+            <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Estado vazio -->
+        <div id="sem-resultados" class="hidden text-center py-16 bg-white/5 rounded-3xl border border-white/10">
+            <i class="fa-solid fa-box-open text-4xl text-zinc-500 mb-3"></i>
+            <p class="font-bold text-zinc-200">Nenhum produto encontrado</p>
+            <p class="text-xs text-zinc-400 mt-1">Tente limpar a busca ou escolher outra categoria.</p>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         RODAPÉ COMPLETO
+    ====================================================================== -->
+    <footer class="bg-fcmDark text-zinc-300 mt-14 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+                <h3 class="font-display text-2xl font-bold uppercase text-white tracking-wide">Fabiano Multimarcas</h3>
+                <p class="text-sm text-zinc-400">
+                    Qualidade, estilo e preço justo em kits, camisas, bermudas e tênis selecionados.
+                </p>
+                <div class="flex items-center gap-3 pt-2">
+                    <a href="https://instagram.com/fabianomultimarcascastus" target="_blank" rel="noopener noreferrer"
+                       class="w-9 h-9 rounded-xl bg-white/10 hover:bg-fcmRed text-white flex items-center justify-center transition-colors">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a id="link-footer-whatsapp" href="https://wa.me/5584999999999" target="_blank" rel="noopener noreferrer"
+                       class="w-9 h-9 rounded-xl bg-white/10 hover:bg-emerald-500 text-white flex items-center justify-center transition-colors">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+                <h4 class="font-bold uppercase text-white text-xs tracking-wider mb-3">Endereço & Horários</h4>
+                <p class="flex items-start gap-2">
+                    <i class="fa-solid fa-location-dot text-fcmRed mt-1"></i>
+                    <span>Rua Itororós, 211 - Potengi</span>
+                </p>
+                <p class="flex items-start gap-2">
+                    <i class="fa-solid fa-clock text-fcmBlue mt-1"></i>
+                    <span>Seg a Sáb até 18:15h<br>Dom até 14:45h</span>
+                </p>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+                <h4 class="font-bold uppercase text-white text-xs tracking-wider mb-3">Nossos Perfis</h4>
+                <p class="text-zinc-400">@fabianomultimarcascastus</p>
+                <p class="text-zinc-400">@fabianocastus</p>
+                <p class="text-zinc-400">@fcm_reserva</p>
+            </div>
+        </div>
+        <div class="border-t border-white/10 py-4 text-center text-xs text-zinc-500">
+            © 2026 Fabiano Multimarcas. Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL: CONFIGURAR WHATSAPP DA LOJA (DONO / ADM07)
+    ====================================================================== -->
+    <div id="modal-whatsapp" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-zinc-200">
+            <div class="bg-fcmDark text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-xl"></i>
+                    <h3 class="font-display text-xl font-bold uppercase tracking-wide">WhatsApp da Loja</h3>
+                </div>
+                <button type="button" onclick="fecharModalWhatsApp()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="salvarWhatsAppFormulario(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Número do WhatsApp (com DDD)</label>
+                    <input type="text" id="input-whatsapp-numero" required placeholder="Ex: 5584999999999 ou (84) 99999-9999"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[11px] text-zinc-500 mt-1">Se não informar o código do país (55), o sistema adiciona 55 automaticamente.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Link do Grupo VIP / Atendimento (opcional)</label>
+                    <input type="url" id="input-whatsapp-grupo" placeholder="https://chat.whatsapp.com/..."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[11px] text-zinc-500 mt-1">Atualiza o botão "Grupo VIP WhatsApp" no topo. Deixe em branco para usar o link direto do número.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-zinc-200">
+                    <button type="button" onclick="fecharModalWhatsApp()"
+                            class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-sm cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md cursor-pointer">
+                        Salvar WhatsApp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: LOGIN (CLIENTE, DONO & SUPER ADM07)
+    ====================================================================== -->
+    <div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-zinc-200">
+            <div class="bg-fcmDark text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img id="img-logo-login" src="img/logo-fcm.jpg" alt="Logo FCM"
+                         onerror="this.src='https://placehold.co/80x80/0b1120/ffffff?text=FCM'"
+                         class="w-10 h-10 rounded-xl object-contain bg-white p-0.5">
+                    <div>
+                        <h3 class="font-display text-xl font-bold uppercase tracking-wide leading-tight">Acessar Conta</h3>
+                        <p class="text-[11px] text-zinc-400">Fabiano Multimarcas</p>
+                    </div>
+                </div>
+                <button type="button" onclick="fecharModalLogin()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 border-b border-zinc-200 bg-zinc-50">
+                <button type="button" id="aba-cliente" onclick="trocarAbaLogin('cliente')"
+                        class="py-3.5 text-sm font-bold border-b-2 border-fcmBlue text-fcmBlue bg-white transition-all cursor-pointer">
+                    <i class="fa-solid fa-user mr-1.5"></i>Cliente
+                </button>
+                <button type="button" id="aba-dono" onclick="trocarAbaLogin('dono')"
+                        class="py-3.5 text-sm font-semibold border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition-all cursor-pointer">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i>Dono / Adm
+                </button>
+            </div>
+
+            <!-- Formulário Cliente -->
+            <form id="form-login-cliente" onsubmit="fazerLoginCliente(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Seu nome</label>
+                    <input type="text" id="input-nome-cliente-login" required placeholder="Ex: João Silva"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-fcmBlue hover:bg-fcmBlueHover text-white font-bold text-sm shadow-md cursor-pointer">
+                    Entrar como Cliente
+                </button>
+            </form>
+
+            <!-- Formulário Dono / Super Adm -->
+            <form id="form-login-dono" onsubmit="fazerLoginDono(event)" class="hidden p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Usuário</label>
+                    <input type="text" id="input-usuario-dono" required placeholder="Usuário"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmDark">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Senha</label>
+                    <input type="password" id="input-senha-dono" required placeholder="Senha"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmDark">
+                </div>
+                <p id="erro-login-dono" class="hidden text-xs font-bold text-fcmRed bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    Usuário ou senha incorretos.
+                </p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-fcmDark hover:bg-zinc-800 text-white font-bold text-sm shadow-md cursor-pointer">
+                    Entrar no Painel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: CADASTRAR / EDITAR PRODUTO (DONO / ADM07)
+    ====================================================================== -->
+    <div id="modal-produto" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200">
+            <div class="bg-fcmDark text-white p-5 flex items-center justify-between sticky top-0 z-10">
+                <h3 id="titulo-modal-produto" class="font-display text-xl font-bold uppercase tracking-wide">Novo Produto</h3>
+                <button type="button" onclick="fecharModalProduto()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="salvarProdutoFormulario(event)" class="p-6 space-y-4">
+                <input type="hidden" id="prod-id">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Nome do produto *</label>
+                    <input type="text" id="prod-nome" required placeholder="Ex: Kit Tommy Hilfiger Preto"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Categoria *</label>
+                        <select id="prod-categoria" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Preço normal (R$) *</label>
+                        <input type="number" step="0.01" id="prod-preco" required placeholder="189.90"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-red-50/70 border border-red-200 space-y-2.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-fcmRed cursor-pointer">
+                        <input type="checkbox" id="prod-em-promocao" onchange="alternarCampoPromo()" class="w-4 h-4 accent-red-600 rounded">
+                        <span>Colocar este produto em Promoção</span>
+                    </label>
+                    <div id="campo-preco-promo" class="hidden">
+                        <label class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">Preço promocional (R$)</label>
+                        <input type="number" step="0.01" id="prod-preco-promo" placeholder="149.90"
+                               class="w-full px-3.5 py-2 rounded-xl border border-red-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-fcmRed">
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <span class="flex items-center gap-2 text-xs font-bold text-zinc-800">
+                            <input type="checkbox" id="prod-disponivel" checked class="w-4 h-4 accent-emerald-600 rounded">
+                            <span>Produto disponível na loja</span>
+                        </span>
+                        <span class="text-[11px] font-semibold text-emerald-700">Desmarque para "Em falta"</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Tamanhos (separados por vírgula) *</label>
+                    <input type="text" id="prod-tamanhos" required placeholder="Ex: P, M, G, GG ou 38, 39, 40, 41"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Descrição</label>
+                    <textarea id="prod-descricao" rows="2" placeholder="Detalhes da peça..."
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Foto (URL, caminho img/... ou upload)</label>
+                    <input type="text" id="prod-imagem" placeholder="img/nome-da-foto.jpg"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue mb-2">
+                    <input type="file" accept="image/*" onchange="processarUploadProduto(event)"
+                           class="block w-full text-xs text-zinc-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-100 file:text-zinc-700 hover:file:bg-zinc-200 cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-zinc-200">
+                    <button type="button" id="btn-excluir-produto" onclick="excluirProdutoAtual()"
+                            class="hidden px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-fcmRed font-bold text-sm cursor-pointer">
+                        <i class="fa-solid fa-trash mr-1"></i>Excluir
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="fecharModalProduto()"
+                                class="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-sm cursor-pointer">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-xl bg-fcmBlue hover:bg-fcmBlueHover text-white font-bold text-sm shadow-md cursor-pointer">
+                            Salvar Produto
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: TROCAR LOGO (EXCLUSIVO ADM07)
+    ====================================================================== -->
+    <div id="modal-logo" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-zinc-200">
+            <div class="bg-fcmDark text-white p-5 flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold uppercase tracking-wide">Trocar Logo do Site</h3>
+                <button type="button" onclick="fecharModalLogo()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="salvarLogoFormulario(event)" class="p-6 space-y-4">
+                <div class="flex justify-center">
+                    <img id="preview-logo-modal" src="img/logo-fcm.jpg" alt="Prévia da logo"
+                         onerror="this.src='https://placehold.co/120x120/0b1120/ffffff?text=FCM'"
+                         class="w-24 h-24 rounded-2xl object-contain border border-zinc-200 bg-zinc-50 p-1">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Caminho ou URL da Logo</label>
+                    <input type="text" id="input-logo-url" placeholder="img/logo-fcm.jpg"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue mb-2">
+                    <input type="file" accept="image/*" onchange="processarUploadLogo(event)"
+                           class="block w-full text-xs text-zinc-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-100 file:text-zinc-700 hover:file:bg-zinc-200 cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t border-zinc-200">
+                    <button type="button" onclick="restaurarLogoPadrao()"
+                            class="text-xs font-bold text-zinc-500 hover:text-zinc-800 cursor-pointer">
+                        Restaurar padrão
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="fecharModalLogo()"
+                                class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-sm cursor-pointer">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-fcmBlue hover:bg-fcmBlueHover text-white font-bold text-sm cursor-pointer">
+                            Salvar Logo
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: GERENCIAR CATEGORIAS (EXCLUSIVO ADM07)
+    ====================================================================== -->
+    <div id="modal-categorias" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-zinc-200">
+            <div class="bg-fcmDark text-white p-5 flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold uppercase tracking-wide">Gerenciar Categorias</h3>
+                <button type="button" onclick="fecharModalCategorias()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <form onsubmit="adicionarNovaCategoria(event)" class="flex gap-2">
+                    <input type="text" id="input-nova-cat-nome" required placeholder="Ex: Chinelos, Bonés..."
+                           class="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm cursor-pointer shrink-0">
+                        + Criar
+                    </button>
+                </form>
+                <div id="lista-categorias-admin" class="space-y-2 max-h-64 overflow-y-auto">
+                    <!-- Renderizado via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SACOLA DE COMPRAS LATERAL (DRAWER)
+    ====================================================================== -->
+    <div id="overlay-carrinho" onclick="fecharCarrinho()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden"></div>
+    <aside id="drawer-carrinho" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-fcmDark text-white p-5 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping text-lg"></i>
+                <h3 class="font-display text-xl font-bold uppercase tracking-wide">Sua Sacola</h3>
+            </div>
+            <button type="button" onclick="fecharCarrinho()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Área rolável completa: produtos + botão adicionar mais + dados de entrega + finalizar -->
+        <div class="flex-1 overflow-y-auto flex flex-col">
+            <div id="itens-carrinho" class="p-5 space-y-4">
+                <!-- Renderizado via JS -->
+            </div>
+
+            <!-- Botão para continuar comprando e adicionar outro produto -->
+            <div class="px-5 pb-4 bg-white">
+                <button type="button" onclick="adicionarOutroProdutoDoCarrinho()"
+                        class="w-full py-2.5 rounded-xl border-2 border-dashed border-fcmBlue/40 bg-blue-50/50 hover:bg-blue-50 text-fcmBlue font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Adicionar outro produto</span>
+                </button>
+            </div>
+
+            <div class="border-t border-zinc-200 p-5 space-y-3 bg-zinc-50 mt-auto">
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1">Seu nome para o pedido</label>
+                    <input type="text" id="nome-cliente" placeholder="Digite seu nome..."
+                           class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-fcmBlue">
+                </div>
+
+                <!-- Modalidade: Retirada na loja ou Entrega -->
+                <div>
+                    <label class="block text-xs font-bold text-zinc-700 uppercase mb-1.5">Como deseja receber?</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label id="label-tipo-retirada" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-fcmDark bg-white text-fcmDark text-xs font-bold cursor-pointer transition-all">
+                            <input type="radio" name="modalidade-entrega" value="retirada" checked onchange="alternarModalidadeEntrega()" class="sr-only">
+                            <i class="fa-solid fa-store"></i>
+                            <span>Retirada na loja</span>
+                        </label>
+                        <label id="label-tipo-entrega" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-xs font-bold cursor-pointer transition-all">
+                            <input type="radio" name="modalidade-entrega" value="entrega" onchange="alternarModalidadeEntrega()" class="sr-only">
+                            <i class="fa-solid fa-motorcycle"></i>
+                            <span>Entrega</span>
+                        </label>
+                    </div>
+                    <p id="aviso-retirada" class="text-[11px] text-zinc-500 mt-1.5">
+                        <i class="fa-solid fa-location-dot text-fcmRed mr-1"></i>Retirada em: Rua Itororós, 211 - Potengi
+                    </p>
+                </div>
+
+                <!-- Campos de endereço exibidos apenas quando "Entrega" está selecionada -->
+                <div id="campos-endereco-entrega" class="hidden space-y-2.5 bg-white p-3.5 rounded-2xl border border-zinc-200">
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">Rua *</label>
+                        <input type="text" id="end-rua" placeholder="Ex: Rua Itororós"
+                               class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs focus:outline-none focus:ring-2 focus:ring-fcmBlue focus:bg-white">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">Bairro *</label>
+                            <input type="text" id="end-bairro" placeholder="Ex: Potengi"
+                                   class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs focus:outline-none focus:ring-2 focus:ring-fcmBlue focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">Número *</label>
+                            <input type="text" id="end-numero" placeholder="Ex: 211"
+                                   class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs focus:outline-none focus:ring-2 focus:ring-fcmBlue focus:bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-zinc-500 uppercase mb-1">Complemento (opcional)</label>
+                        <input type="text" id="end-complemento" placeholder="Ex: Casa B, apto 102, próx. à praça..."
+                               class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-zinc-50 text-xs focus:outline-none focus:ring-2 focus:ring-fcmBlue focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- Subtotal -->
+                <div class="flex items-center justify-between pt-2 border-t border-zinc-200">
+                    <span class="text-sm font-bold text-zinc-700">Subtotal</span>
+                    <span id="subtotal-carrinho" class="font-display text-2xl font-bold text-fcmDark">R$ 0,00</span>
+                </div>
+
+                <!-- Botão Finalizar Pedido no WhatsApp -->
+                <button type="button" onclick="finalizarPedidoWhatsApp()"
+                        class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span>Finalizar Pedido no WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modal Visualizador de Imagem do Produto (Lightbox) -->
+    <div id="modal-imagem-produto" onclick="fecharModalImagem(event)" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+        <div class="relative max-w-2xl w-full flex flex-col items-center">
+            <button type="button" onclick="fecharModalImagem()"
+                    class="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer"
+                    aria-label="Fechar imagem">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <img id="img-lightbox" src="" alt="Visualização do produto"
+                 class="max-h-[78vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/10 bg-zinc-900">
+            <p id="legenda-lightbox" class="mt-3 text-sm font-bold text-white text-center"></p>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação (substitui alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-white flex items-center gap-2.5 transition-all"></div>
+
+    <!-- =====================================================================
+         JAVASCRIPT PRINCIPAL
+    ====================================================================== -->
+    <script>
+        // CONFIGURAÇÕES DA LOJA (altere o número do WhatsApp aqui)
+        const WHATSAPP_PADRAO = "5584999999999";
+        const GRUPO_WHATSAPP_PADRAO = "https://chat.whatsapp.com/DJPFljyt97A5IhdYH6Yx52?s=cl&p=i&ilr=1";
+        const ADMIN_USER = "fabio2026";
+        const ADMIN_PASS = "multi2026";
+        const SUPER_ADM_USER = "Adm07";
+        const SUPER_ADM_PASS = "adm2026!";
+
+        const STORAGE_KEY_PRODUTOS = "fcm_produtos_v2";
+        const STORAGE_KEY_SESSAO = "fcm_sessao_v2";
+        const STORAGE_KEY_LOGO = "fcm_logo_v2";
+        const STORAGE_KEY_CATEGORIAS = "fcm_categorias_v2";
+        const STORAGE_KEY_WHATSAPP = "fcm_whatsapp_v2";
+        const LOGO_PADRAO = "img/logo-fcm.jpg";
+
+        // ORDEM INICIAL: 1º Kits, 2º Camisas, 3º Bermudas, 4º Tênis
+        const CATEGORIAS_INICIAIS = [
+            { id: 'conjuntos', titulo: 'Kits & Conjuntos', icone: 'fa-layer-group', cor: 'text-fcmRed' },
+            { id: 'camisas', titulo: 'Camisas', icone: 'fa-shirt', cor: 'text-fcmDark' },
+            { id: 'bermudas', titulo: 'Bermudas', icone: 'fa-person-walking', cor: 'text-fcmBlue' },
+            { id: 'tenis', titulo: 'Tênis', icone: 'fa-shoe-prints', cor: 'text-fcmRed' }
+        ];
+
+        // CATÁLOGO INICIAL (Edite os caminhos img/... para as fotos que você salvar no VS Code)
+        const PRODUTOS_INICIAIS = [
+            // KITS & CONJUNTOS
+            { id: 1, nome: 'Kit Tommy Hilfiger Preto Faixa', categoria: 'conjuntos', preco: 189.90, emPromocao: true, precoPromocional: 159.90, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Camiseta + bermuda com faixa lateral.', imagem: 'img/conjunto-tommy-preto-faixa.jpg' , disponivel: true },
+            { id: 2, nome: 'Kit Tommy Hilfiger Vermelho', categoria: 'conjuntos', preco: 189.90, emPromocao: false, precoPromocional: null, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Conjunto destaque Hilfiger New York.', imagem: 'img/conjunto-tommy-vermelho.jpg' , disponivel: true },
+            { id: 3, nome: 'Kit Gucci Branco Monograma', categoria: 'conjuntos', preco: 199.90, emPromocao: true, precoPromocional: 169.90, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Camiseta branca com bermuda estampada.', imagem: 'img/conjunto-gucci-branco.jpg' , disponivel: true },
+            { id: 4, nome: 'Kit Gucci Preto Clássico', categoria: 'conjuntos', preco: 199.90, emPromocao: false, precoPromocional: null, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Visual all black com detalhe verde e vermelho.', imagem: 'img/conjunto-gucci-preto.jpg' , disponivel: true },
+            { id: 5, nome: 'Kit Tommy Hilfiger Branco', categoria: 'conjuntos', preco: 189.90, emPromocao: false, precoPromocional: null, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Conjunto leve e estiloso para o dia a dia.', imagem: 'img/conjunto-tommy-branco.jpg' , disponivel: true },
+
+            // CAMISAS
+            { id: 6, nome: 'Camisa Polo Premium FCM', categoria: 'camisas', preco: 89.90, emPromocao: false, precoPromocional: null, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Algodão penteado de alta durabilidade.', imagem: 'img/camisa-polo-1.jpg' , disponivel: true },
+            { id: 7, nome: 'Camiseta Streetwear Importada', categoria: 'camisas', preco: 79.90, emPromocao: true, precoPromocional: 59.90, tamanhos: ['P', 'M', 'G', 'GG'], descricao: 'Modelagem moderna e estampas exclusivas.', imagem: 'img/camisa-street-1.jpg' , disponivel: true },
+
+            // BERMUDAS
+            { id: 8, nome: 'Bermuda Tactel Importada', categoria: 'bermudas', preco: 74.90, emPromocao: false, precoPromocional: null, tamanhos: ['38', '40', '42', '44', '46'], descricao: 'Secagem rápida e acabamento reforçado.', imagem: 'img/bermuda-tactel-1.jpg' , disponivel: true },
+            { id: 9, nome: 'Bermuda Mauricinho Esportiva', categoria: 'bermudas', preco: 69.90, emPromocao: false, precoPromocional: null, tamanhos: ['38', '40', '42', '44'], descricao: 'Conforto total para qualquer ocasião.', imagem: 'img/bermuda-esportiva-1.jpg' , disponivel: true },
+
+            // TÊNIS
+            { id: 10, nome: 'Tênis Puma BMW Branco', categoria: 'tenis', preco: 269.90, emPromocao: true, precoPromocional: 229.90, tamanhos: ['38', '39', '40', '41', '42', '43'], descricao: 'Design esportivo com acabamento premium.', imagem: 'img/tenis-puma-bmw-branco.jpg' , disponivel: true },
+            { id: 11, nome: 'Tênis Puma BMW Preto', categoria: 'tenis', preco: 269.90, emPromocao: false, precoPromocional: null, tamanhos: ['38', '39', '40', '41', '42', '43'], descricao: 'Conforto e estilo urbano em preto.', imagem: 'img/tenis-puma-bmw-preto.jpg' , disponivel: true },
+            { id: 12, nome: 'Tênis New Balance 9060 Preto', categoria: 'tenis', preco: 299.90, emPromocao: false, precoPromocional: null, tamanhos: ['38', '39', '40', '41', '42', '43'], descricao: 'Solado robusto e super confortável.', imagem: 'img/tenis-nb-preto.jpg' , disponivel: true },
+            { id: 13, nome: 'Tênis Mizuno Preto e Branco', categoria: 'tenis', preco: 289.90, emPromocao: false, precoPromocional: null, tamanhos: ['39', '40', '41', '42', '43'], descricao: 'Leveza e amortecimento para o dia todo.', imagem: 'img/tenis-mizuno-preto.jpg' , disponivel: true },
+            { id: 14, nome: 'Tênis Nike Air Max Plus TN', categoria: 'tenis', preco: 319.90, emPromocao: true, precoPromocional: 279.90, tamanhos: ['38', '39', '40', '41', '42', '43'], descricao: 'Clássico streetwear de presença.', imagem: 'img/tenis-nike-tn.jpg' , disponivel: true },
+            { id: 15, nome: 'Tênis Nike VaporMax Preto', categoria: 'tenis', preco: 329.90, emPromocao: false, precoPromocional: null, tamanhos: ['38', '39', '40', '41', '42', '43'], descricao: 'Bolhas de ar e design arrojado.', imagem: 'img/tenis-vapormax-preto.jpg' , disponivel: true }
+        ];
+
+        // ESTADO DA APLICAÇÃO
+        let PRODUTOS = carregarProdutos();
+        let CATEGORIAS = carregarCategorias();
+        let configWhatsApp = carregarConfigWhatsApp();
+        let sessao = null; // { tipo: 'cliente' | 'dono' | 'adm', nome: string }
+        let categoriaAtual = 'todos';
+        let termoBusca = '';
+        let tamanhosSelecionados = {};
+        let carrinho = [];
+
+        // PERSISTÊNCIA WHATSAPP DA LOJA
+        function normalizarNumeroWhatsApp(valor) {
+            let digitos = String(valor || '').replace(/\D/g, '');
+            if (!digitos) return WHATSAPP_PADRAO;
+            if (digitos.length === 10 || digitos.length === 11) {
+                digitos = '55' + digitos;
+            }
+            return digitos;
+        }
+
+        function carregarConfigWhatsApp() {
+            try {
+                const salvo = localStorage.getItem(STORAGE_KEY_WHATSAPP);
+                if (salvo) {
+                    const parsed = JSON.parse(salvo);
+                    return {
+                        numero: normalizarNumeroWhatsApp(parsed.numero || WHATSAPP_PADRAO),
+                        grupoUrl: (parsed.grupoUrl || '').trim()
+                    };
+                }
+            } catch (e) {
+                console.error("Erro ao carregar configurações do WhatsApp:", e);
+            }
+            return {
+                numero: WHATSAPP_PADRAO,
+                grupoUrl: GRUPO_WHATSAPP_PADRAO
+            };
+        }
+
+        function salvarConfigWhatsApp(cfg) {
+            try {
+                localStorage.setItem(STORAGE_KEY_WHATSAPP, JSON.stringify(cfg));
+            } catch (e) {
+                console.error("Erro ao salvar configurações do WhatsApp:", e);
+            }
+        }
+
+        function aplicarLinksWhatsApp() {
+            const numeroLimpo = normalizarNumeroWhatsApp(configWhatsApp.numero || WHATSAPP_PADRAO);
+            const linkDireto = `https://wa.me/${numeroLimpo}`;
+
+            const linkFooter = document.getElementById('link-footer-whatsapp');
+            if (linkFooter) linkFooter.href = linkDireto;
+
+            const linkGrupoVip = document.getElementById('link-grupo-vip-whatsapp');
+            if (linkGrupoVip) {
+                const grupoTrim = (configWhatsApp.grupoUrl || '').trim();
+                linkGrupoVip.href = grupoTrim || linkDireto;
+            }
+        }
+
+        function abrirModalWhatsApp() {
+            document.getElementById('input-whatsapp-numero').value = configWhatsApp.numero || WHATSAPP_PADRAO;
+            document.getElementById('input-whatsapp-grupo').value = configWhatsApp.grupoUrl || '';
+            const modal = document.getElementById('modal-whatsapp');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalWhatsApp() {
+            const modal = document.getElementById('modal-whatsapp');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function salvarWhatsAppFormulario(event) {
+            event.preventDefault();
+            const numeroBruto = document.getElementById('input-whatsapp-numero').value.trim();
+            const digitos = numeroBruto.replace(/\D/g, '');
+            if (digitos.length < 10) {
+                mostrarNotificacao('Informe um número válido com DDD.', 'erro');
+                return;
+            }
+
+            const numeroNormalizado = normalizarNumeroWhatsApp(digitos);
+            const grupoUrl = document.getElementById('input-whatsapp-grupo').value.trim();
+
+            configWhatsApp = {
+                numero: numeroNormalizado,
+                grupoUrl
+            };
+            salvarConfigWhatsApp(configWhatsApp);
+            aplicarLinksWhatsApp();
+            fecharModalWhatsApp();
+            mostrarNotificacao('WhatsApp da loja atualizado com sucesso!', 'sucesso');
+        }
+
+        // PERSISTÊNCIA (troque por Firebase/Supabase quando hospedar seu banco)
+        function carregarProdutos() {
+            try {
+                const salvos = localStorage.getItem(STORAGE_KEY_PRODUTOS);
+                if (salvos) {
+                    const parsed = JSON.parse(salvos);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    return parsed.map(item => ({
+                        ...item,
+                        disponivel: item.disponivel !== false
+                    }));
+                }
+                }
+            } catch (e) {
+                console.error("Erro ao carregar produtos:", e);
+            }
+            return [...PRODUTOS_INICIAIS];
+        }
+
+        function salvarProdutos(lista) {
+            try {
+                localStorage.setItem(STORAGE_KEY_PRODUTOS, JSON.stringify(lista));
+            } catch (e) {
+                console.error("Erro ao salvar produtos:", e);
+            }
+        }
+
+        function carregarCategorias() {
+            try {
+                const salvas = localStorage.getItem(STORAGE_KEY_CATEGORIAS);
+                if (salvas) {
+                    const parsed = JSON.parse(salvas);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                console.error("Erro ao carregar categorias:", e);
+            }
+            return [...CATEGORIAS_INICIAIS];
+        }
+
+        function salvarCategorias(lista) {
+            try {
+                localStorage.setItem(STORAGE_KEY_CATEGORIAS, JSON.stringify(lista));
+            } catch (e) {
+                console.error("Erro ao salvar categorias:", e);
+            }
+        }
+
+        function carregarLogoSalva() {
+            try {
+                const logoSalva = localStorage.getItem(STORAGE_KEY_LOGO);
+                aplicarLogo(logoSalva || LOGO_PADRAO);
+            } catch (e) {
+                aplicarLogo(LOGO_PADRAO);
+            }
+        }
+
+        function aplicarLogo(src) {
+            const imgHeader = document.getElementById('img-logo-header');
+            const imgLogin = document.getElementById('img-logo-login');
+            if (imgHeader) imgHeader.src = src;
+            if (imgLogin) imgLogin.src = src;
+        }
+
+        function carregarSessao() {
+            try {
+                const salva = localStorage.getItem(STORAGE_KEY_SESSAO);
+                if (salva) sessao = JSON.parse(salva);
+            } catch (e) {
+                sessao = null;
+            }
+            atualizarInterfaceSessao();
+        }
+
+        function salvarSessao() {
+            try {
+                if (sessao) localStorage.setItem(STORAGE_KEY_SESSAO, JSON.stringify(sessao));
+                else localStorage.removeItem(STORAGE_KEY_SESSAO);
+            } catch (e) {
+                console.error("Erro ao salvar sessão:", e);
+            }
+        }
+
+        function usuarioPodeEditar() {
+            return sessao && (sessao.tipo === 'dono' || sessao.tipo === 'adm');
+        }
+
+        // UTILITÁRIOS
+        function formatarMoeda(valor) {
+            return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function mostrarNotificacao(mensagem, tipo = 'info') {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            const cores = {
+                sucesso: 'bg-emerald-600',
+                erro: 'bg-fcmRed',
+                info: 'bg-fcmDark'
+            };
+            toast.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold text-white flex items-center gap-2.5 ${cores[tipo] || cores.info}`;
+            toast.innerHTML = `<i class="fa-solid ${tipo === 'sucesso' ? 'fa-circle-check' : tipo === 'erro' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${mensagem}</span>`;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function irParaInicio() {
+            document.getElementById('topo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function irParaCatalogo(cat = 'todos') {
+            filtrarCategoria(cat);
+            document.getElementById('secao-catalogo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // FILTROS E BUSCA
+        function filtrarCategoria(cat) {
+            categoriaAtual = cat;
+            atualizarBotoesFiltroCategoria();
+            renderizarProdutos();
+        }
+
+        function filtrarBusca(valor) {
+            termoBusca = (valor || '').toLowerCase().trim();
+            const desk = document.getElementById('input-busca');
+            const mob = document.getElementById('input-busca-mobile');
+            if (desk && desk.value !== valor) desk.value = valor;
+            if (mob && mob.value !== valor) mob.value = valor;
+            renderizarProdutos();
+        }
+
+        function atualizarBotoesFiltroCategoria() {
+            const container = document.getElementById('filtros-categoria');
+            if (!container) return;
+
+            const botoesDinamicos = CATEGORIAS.map(c => `
+                <button type="button" onclick="filtrarCategoria('${c.id}')" data-cat="${c.id}"
+                        class="btn-filtro px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${categoriaAtual === c.id ? 'bg-fcmDark text-white shadow-sm' : 'bg-white text-zinc-700 border border-zinc-200 hover:border-fcmDark'}">
+                    <i class="fa-solid ${c.icone || 'fa-tag'} mr-1.5 ${categoriaAtual === c.id ? 'text-white' : (c.cor || 'text-fcmBlue')}"></i>${c.titulo}
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <button type="button" onclick="filtrarCategoria('todos')" data-cat="todos"
+                        class="btn-filtro px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${categoriaAtual === 'todos' ? 'bg-fcmDark text-white shadow-sm' : 'bg-white text-zinc-700 border border-zinc-200 hover:border-fcmDark'}">
+                    Todos (${PRODUTOS.length})
+                </button>
+                <button type="button" onclick="filtrarCategoria('promocoes')" data-cat="promocoes"
+                        class="btn-filtro px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${categoriaAtual === 'promocoes' ? 'bg-fcmRed text-white shadow-sm' : 'bg-red-50 text-fcmRed border border-red-200 hover:border-fcmRed'}">
+                    <i class="fa-solid fa-fire mr-1.5"></i>Promoções
+                </button>
+                ${botoesDinamicos}
+            `;
+        }
+
+        function alternarDisponibilidadeProduto(idProduto) {
+            if (!usuarioPodeEditar()) {
+                mostrarNotificacao('Apenas Dono ou Adm podem alterar a disponibilidade.', 'erro');
+                return;
+            }
+            const idx = PRODUTOS.findIndex(item => item.id === Number(idProduto));
+            if (idx === -1) return;
+            const atualDisponivel = PRODUTOS[idx].disponivel !== false;
+            PRODUTOS[idx] = {
+                ...PRODUTOS[idx],
+                disponivel: !atualDisponivel
+            };
+            salvarProdutos(PRODUTOS);
+            renderizarProdutos();
+            mostrarNotificacao(
+                !atualDisponivel
+                    ? `"${PRODUTOS[idx].nome}" marcado como Disponível na loja.`
+                    : `"${PRODUTOS[idx].nome}" marcado como Em falta.`,
+                !atualDisponivel ? 'sucesso' : 'info'
+            );
+        }
+
+        // RENDERIZAÇÃO DE CARDS
+        function criarCardProduto(p, isAdmin) {
+            const disponivel = p.disponivel !== false;
+            const temPromo = disponivel && p.emPromocao && p.precoPromocional && Number(p.precoPromocional) < Number(p.preco);
+            const precoFinal = temPromo ? Number(p.precoPromocional) : Number(p.preco);
+            const desconto = temPromo ? Math.round(((p.preco - p.precoPromocional) / p.preco) * 100) : 0;
+            const tamSel = tamanhosSelecionados[p.id] || null;
+            const fallback = `https://placehold.co/400x400/0b1120/ffffff?text=${encodeURIComponent(p.nome.slice(0, 18))}`;
+
+            return `
+                <article class="snap-start shrink-0 w-[260px] sm:w-[275px] bg-white rounded-3xl border ${disponivel ? 'border-zinc-200' : 'border-red-200'} overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+                    <div class="relative h-56 bg-zinc-100 overflow-hidden cursor-zoom-in" onclick="abrirModalImagem('${(p.imagem || fallback).replace(/'/g, "\\'")}', '${p.nome.replace(/'/g, "\\'")}')">
+                        <img src="${p.imagem || fallback}" alt="${p.nome}"
+                             onerror="this.src='${fallback}'"
+                             class="w-full h-full object-cover hover:scale-105 transition-transform duration-300 ${disponivel ? '' : 'opacity-65 grayscale-[35%]'}">
+                        ${!disponivel ? `
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-900/90 text-white text-[11px] font-extrabold uppercase shadow-sm">
+                                Em falta
+                            </span>
+                        ` : (temPromo ? `
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-fcmRed text-white text-[11px] font-extrabold uppercase shadow-sm">
+                                -${desconto}% OFF
+                            </span>
+                        ` : '')}
+                        ${isAdmin ? `
+                            <div class="absolute top-3 right-3 flex items-center gap-1.5" onclick="event.stopPropagation()">
+                                <button type="button" onclick="alternarDisponibilidadeProduto(${p.id})"
+                                        title="${disponivel ? 'Marcar como Em falta' : 'Marcar como Disponível'}"
+                                        class="px-2.5 py-1.5 rounded-xl ${disponivel ? 'bg-emerald-600/95 hover:bg-amber-600' : 'bg-amber-600/95 hover:bg-emerald-600'} text-white text-[11px] font-bold shadow-md flex items-center gap-1 cursor-pointer transition-colors">
+                                    <i class="fa-solid ${disponivel ? 'fa-check' : 'fa-rotate-left'}"></i>
+                                    <span>${disponivel ? 'Disponível' : 'Em falta'}</span>
+                                </button>
+                                <button type="button" onclick="abrirModalProduto(${p.id})"
+                                        class="px-2.5 py-1.5 rounded-xl bg-fcmDark/90 hover:bg-fcmBlue text-white text-xs font-bold shadow-md flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="p-4 flex flex-col flex-1 gap-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="font-bold text-zinc-900 text-sm leading-snug line-clamp-2 min-h-[2.5rem]">${p.nome}</h3>
+                        </div>
+                        <p class="text-xs text-zinc-500 line-clamp-2 min-h-[2rem]">${p.descricao || 'Peça selecionada Fabiano Multimarcas.'}</p>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-2">
+                                <span class="font-display text-xl font-bold text-fcmDark">${formatarMoeda(precoFinal)}</span>
+                                ${temPromo ? `<span class="text-xs text-zinc-400 line-through">${formatarMoeda(p.preco)}</span>` : ''}
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${disponivel ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-fcmRed'}">
+                                ${disponivel ? 'Disponível' : 'Em falta'}
+                            </span>
+                        </div>
+
+                        <div>
+                            <p class="text-[10px] font-bold uppercase text-zinc-500 mb-1.5">Tamanho:</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${(p.tamanhos || []).map(t => `
+                                    <button type="button" ${disponivel ? `onclick="selecionarTamanho(${p.id}, '${t}')"` : 'disabled'}
+                                            class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${!disponivel ? 'bg-zinc-100 text-zinc-400 border-zinc-200 cursor-not-allowed' : (tamSel === t ? 'bg-fcmDark text-white border-fcmDark cursor-pointer' : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:border-fcmDark cursor-pointer')}">
+                                        ${t}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        ${disponivel ? `
+                            <button type="button" onclick="adicionarAoCarrinho(${p.id})"
+                                    class="mt-auto w-full py-2.5 rounded-xl bg-fcmBlue hover:bg-fcmBlueHover text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span>Adicionar à Sacola</span>
+                            </button>
+                        ` : `
+                            <button type="button" disabled
+                                    class="mt-auto w-full py-2.5 rounded-xl bg-zinc-200 text-zinc-500 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed">
+                                <i class="fa-solid fa-ban"></i>
+                                <span>Produto em falta</span>
+                            </button>
+                        `}
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderizarPromocoes() {
+            const grade = document.getElementById('grade-promocoes');
+            const secao = document.getElementById('secao-promocoes');
+            if (!grade || !secao) return;
+
+            const emPromo = PRODUTOS.filter(p => p.disponivel !== false && p.emPromocao && p.precoPromocional && Number(p.precoPromocional) < Number(p.preco));
+            if (emPromo.length === 0) {
+                secao.classList.add('hidden');
+                return;
+            }
+            secao.classList.remove('hidden');
+            grade.innerHTML = emPromo.map(p => criarCardProduto(p, usuarioPodeEditar())).join('');
+        }
+
+        function renderizarProdutos() {
+            renderizarPromocoes();
+
+            const grade = document.getElementById('grade-produtos');
+            const semResultados = document.getElementById('sem-resultados');
+            const isAdmin = usuarioPodeEditar();
+
+            let filtrados = PRODUTOS.filter(p => {
+                if (!termoBusca) return true;
+                return p.nome.toLowerCase().includes(termoBusca) || (p.descricao || '').toLowerCase().includes(termoBusca);
+            });
+
+            if (categoriaAtual === 'promocoes') {
+                const promos = filtrados.filter(p => p.emPromocao && p.precoPromocional && Number(p.precoPromocional) < Number(p.preco));
+                if (promos.length === 0) {
+                    grade.innerHTML = '';
+                    semResultados.classList.remove('hidden');
+                    return;
+                }
+                semResultados.classList.add('hidden');
+                grade.innerHTML = `
+                    <section>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display text-2xl font-bold uppercase text-fcmRed flex items-center gap-2">
+                                <i class="fa-solid fa-fire"></i> Em Promoção (${promos.length})
+                            </h3>
+                        </div>
+                        <div class="scroll-row flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
+                            ${promos.map(p => criarCardProduto(p, isAdmin)).join('')}
+                        </div>
+                    </section>
+                `;
+                return;
+            }
+
+            const categoriasParaMostrar = categoriaAtual === 'todos'
+                ? CATEGORIAS
+                : CATEGORIAS.filter(c => c.id === categoriaAtual);
+
+            let html = '';
+            categoriasParaMostrar.forEach(cat => {
+                const itens = filtrados.filter(p => p.categoria === cat.id);
+                if (itens.length === 0) return;
+                html += `
+                    <section id="cat-${cat.id}">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display text-2xl font-bold uppercase text-white flex items-center gap-2">
+                                <i class="fa-solid ${cat.icone || 'fa-tag'} ${cat.cor === 'text-fcmDark' ? 'text-white' : (cat.cor || 'text-fcmBlue')}"></i>
+                                ${cat.titulo}
+                                <span class="text-sm font-sans font-semibold text-zinc-400">(${itens.length})</span>
+                            </h3>
+                            <span class="text-[11px] font-semibold text-zinc-400 uppercase hidden sm:inline">
+                                Deslize para o lado <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </span>
+                        </div>
+                        <div class="scroll-row flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
+                            ${itens.map(p => criarCardProduto(p, isAdmin)).join('')}
+                        </div>
+                    </section>
+                `;
+            });
+
+            if (!html) {
+                grade.innerHTML = '';
+                semResultados.classList.remove('hidden');
+            } else {
+                semResultados.classList.add('hidden');
+                grade.innerHTML = html;
+            }
+        }
+
+        // TAMANHO & CARRINHO
+        function selecionarTamanho(idProduto, tamanho) {
+            tamanhosSelecionados[idProduto] = tamanho;
+            renderizarProdutos();
+        }
+
+        function adicionarAoCarrinho(idProduto) {
+            const p = PRODUTOS.find(item => item.id === idProduto);
+            if (!p) return;
+            if (p.disponivel === false) {
+                mostrarNotificacao('Este produto está em falta no momento.', 'erro');
+                return;
+            }
+
+            const tamanho = tamanhosSelecionados[idProduto];
+            if (!tamanho) {
+                mostrarNotificacao('Escolha um tamanho antes de adicionar à sacola!', 'erro');
+                return;
+            }
+
+            const precoUnit = (p.emPromocao && p.precoPromocional && Number(p.precoPromocional) < Number(p.preco))
+                ? Number(p.precoPromocional)
+                : Number(p.preco);
+
+            const existente = carrinho.find(i => i.id === idProduto && i.tamanho === tamanho);
+            if (existente) {
+                existente.quantidade += 1;
+            } else {
+                carrinho.push({
+                    id: p.id,
+                    nome: p.nome,
+                    tamanho,
+                    preco: precoUnit,
+                    imagem: p.imagem,
+                    quantidade: 1
+                });
+            }
+
+            atualizarCarrinhoUI();
+            mostrarNotificacao(`${p.nome} (${tamanho}) adicionado à sacola!`, 'sucesso');
+        }
+
+        function alterarQtdCarrinho(index, delta) {
+            if (!carrinho[index]) return;
+            carrinho[index].quantidade += delta;
+            if (carrinho[index].quantidade <= 0) carrinho.splice(index, 1);
+            atualizarCarrinhoUI();
+        }
+
+        function removerItemCarrinho(index) {
+            carrinho.splice(index, 1);
+            atualizarCarrinhoUI();
+        }
+
+        function atualizarCarrinhoUI() {
+            const badge = document.getElementById('badge-carrinho');
+            const container = document.getElementById('itens-carrinho');
+            const subtotalEl = document.getElementById('subtotal-carrinho');
+
+            const totalItens = carrinho.reduce((acc, i) => acc + i.quantidade, 0);
+            const subtotal = carrinho.reduce((acc, i) => acc + i.preco * i.quantidade, 0);
+
+            if (badge) badge.textContent = totalItens;
+            if (subtotalEl) subtotalEl.textContent = formatarMoeda(subtotal);
+
+            if (!container) return;
+            if (carrinho.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-zinc-400">
+                        <i class="fa-solid fa-bag-shopping text-4xl mb-3 opacity-40"></i>
+                        <p class="text-sm font-semibold">Sua sacola está vazia.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = carrinho.map((item, idx) => `
+                <div class="flex gap-3 p-3 rounded-2xl bg-zinc-50 border border-zinc-200">
+                    <img src="${item.imagem}" alt="${item.nome}"
+                         onclick="abrirModalImagem('${(item.imagem || '').replace(/'/g, "\\'")}', '${item.nome.replace(/'/g, "\\'")}')"
+                         onerror="this.src='https://placehold.co/80x80/0b1120/ffffff?text=FCM'"
+                         class="w-16 h-16 rounded-xl object-cover shrink-0 cursor-zoom-in hover:opacity-90 transition-opacity">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-zinc-900 truncate">${item.nome}</p>
+                        <p class="text-[11px] text-zinc-500">Tam: <strong>${item.tamanho}</strong></p>
+                        <p class="text-xs font-bold text-fcmBlue mt-1">${formatarMoeda(item.preco * item.quantidade)}</p>
+                    </div>
+                    <div class="flex flex-col items-end justify-between">
+                        <button type="button" onclick="removerItemCarrinho(${idx})" class="text-zinc-400 hover:text-fcmRed text-xs cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <div class="flex items-center gap-1.5 bg-white border border-zinc-300 rounded-lg px-1.5 py-0.5 text-zinc-900">
+                            <button type="button" onclick="alterarQtdCarrinho(${idx}, -1)" class="text-xs font-bold text-zinc-900 hover:text-fcmRed px-1 cursor-pointer">-</button>
+                            <span class="text-xs font-bold text-zinc-900 min-w-[1rem] text-center">${item.quantidade}</span>
+                            <button type="button" onclick="alterarQtdCarrinho(${idx}, 1)" class="text-xs font-bold text-zinc-900 hover:text-fcmBlue px-1 cursor-pointer">+</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adicionarOutroProdutoDoCarrinho() {
+            fecharCarrinho();
+            document.getElementById('secao-catalogo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function abrirModalImagem(src, titulo) {
+            const modal = document.getElementById('modal-imagem-produto');
+            const img = document.getElementById('img-lightbox');
+            const legenda = document.getElementById('legenda-lightbox');
+            if (!modal || !img) return;
+            img.src = src;
+            img.onerror = function() {
+                this.src = `https://placehold.co/600x600/0b1120/ffffff?text=${encodeURIComponent((titulo || 'FCM').slice(0, 20))}`;
+            };
+            if (legenda) legenda.textContent = titulo || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalImagem(event) {
+            if (event && event.target && event.target.id === 'img-lightbox') return;
+            const modal = document.getElementById('modal-imagem-produto');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function abrirCarrinho() {
+            document.getElementById('overlay-carrinho').classList.remove('hidden');
+            document.getElementById('drawer-carrinho').classList.remove('translate-x-full');
+        }
+
+        function fecharCarrinho() {
+            document.getElementById('overlay-carrinho').classList.add('hidden');
+            document.getElementById('drawer-carrinho').classList.add('translate-x-full');
+        }
+
+        function obterModalidadeEntrega() {
+            const marcada = document.querySelector('input[name="modalidade-entrega"]:checked');
+            return marcada ? marcada.value : 'retirada';
+        }
+
+        function alternarModalidadeEntrega() {
+            const modalidade = obterModalidadeEntrega();
+            const camposEntrega = document.getElementById('campos-endereco-entrega');
+            const avisoRetirada = document.getElementById('aviso-retirada');
+            const labelRetirada = document.getElementById('label-tipo-retirada');
+            const labelEntrega = document.getElementById('label-tipo-entrega');
+
+            const ehEntrega = modalidade === 'entrega';
+            if (camposEntrega) camposEntrega.classList.toggle('hidden', !ehEntrega);
+            if (avisoRetirada) avisoRetirada.classList.toggle('hidden', ehEntrega);
+
+            if (labelRetirada) {
+                labelRetirada.className = ehEntrega
+                    ? 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-xs font-bold cursor-pointer transition-all'
+                    : 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-fcmDark bg-white text-fcmDark text-xs font-bold cursor-pointer transition-all';
+            }
+            if (labelEntrega) {
+                labelEntrega.className = ehEntrega
+                    ? 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border-2 border-fcmBlue bg-blue-50/40 text-fcmBlue text-xs font-bold cursor-pointer transition-all'
+                    : 'flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-xs font-bold cursor-pointer transition-all';
+            }
+        }
+
+        function finalizarPedidoWhatsApp() {
+            if (carrinho.length === 0) {
+                mostrarNotificacao('Adicione pelo menos um item na sacola.', 'erro');
+                return;
+            }
+            const nome = (document.getElementById('nome-cliente').value || (sessao && sessao.nome) || 'Cliente').trim();
+            const modalidade = obterModalidadeEntrega();
+            let blocoEntrega = '';
+
+            if (modalidade === 'entrega') {
+                const rua = document.getElementById('end-rua').value.trim();
+                const bairro = document.getElementById('end-bairro').value.trim();
+                const numero = document.getElementById('end-numero').value.trim();
+                const complemento = document.getElementById('end-complemento').value.trim();
+
+                if (!rua || !bairro || !numero) {
+                    mostrarNotificacao('Preencha Rua, Bairro e Número da casa para entrega!', 'erro');
+                    return;
+                }
+
+                blocoEntrega = `*Modalidade:* Entrega\n` +
+                               `*Endereço:* ${rua}, nº ${numero} - ${bairro}` +
+                               (complemento ? `\n*Complemento:* ${complemento}` : '');
+            } else {
+                blocoEntrega = `*Modalidade:* Retirada na loja (Rua Itororós, 211 - Potengi)`;
+            }
+
+            const total = carrinho.reduce((acc, i) => acc + i.preco * i.quantidade, 0);
+
+            let msg = `Olá, *Fabiano Multimarcas*! Meu nome é *${nome}* e gostaria de fazer o seguinte pedido:\n\n`;
+            carrinho.forEach(i => {
+                msg += `• ${i.quantidade}x ${i.nome} (Tam: ${i.tamanho}) - ${formatarMoeda(i.preco * i.quantidade)}\n`;
+            });
+            msg += `\n${blocoEntrega}\n*Total: ${formatarMoeda(total)}*`;
+
+            const numeroDestino = normalizarNumeroWhatsApp(configWhatsApp.numero || WHATSAPP_PADRAO);
+            const url = `https://wa.me/${numeroDestino}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+
+        // LOGIN & SESSÃO
+        function abrirModalLogin() {
+            const modal = document.getElementById('modal-login');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalLogin() {
+            const modal = document.getElementById('modal-login');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function trocarAbaLogin(aba) {
+            const abaC = document.getElementById('aba-cliente');
+            const abaD = document.getElementById('aba-dono');
+            const formC = document.getElementById('form-login-cliente');
+            const formD = document.getElementById('form-login-dono');
+
+            if (aba === 'cliente') {
+                abaC.className = 'py-3.5 text-sm font-bold border-b-2 border-fcmBlue text-fcmBlue bg-white transition-all cursor-pointer';
+                abaD.className = 'py-3.5 text-sm font-semibold border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition-all cursor-pointer';
+                formC.classList.remove('hidden');
+                formD.classList.add('hidden');
+            } else {
+                abaD.className = 'py-3.5 text-sm font-bold border-b-2 border-fcmDark text-fcmDark bg-white transition-all cursor-pointer';
+                abaC.className = 'py-3.5 text-sm font-semibold border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 transition-all cursor-pointer';
+                formD.classList.remove('hidden');
+                formC.classList.add('hidden');
+            }
+        }
+
+        function fazerLoginCliente(event) {
+            event.preventDefault();
+            const nome = document.getElementById('input-nome-cliente-login').value.trim();
+            if (!nome) return;
+            sessao = { tipo: 'cliente', nome };
+            salvarSessao();
+            fecharModalLogin();
+            atualizarInterfaceSessao();
+            mostrarNotificacao(`Bem-vindo(a), ${nome}!`, 'sucesso');
+        }
+
+        function fazerLoginDono(event) {
+            event.preventDefault();
+            const usuario = document.getElementById('input-usuario-dono').value.trim();
+            const senha = document.getElementById('input-senha-dono').value.trim();
+            const erroEl = document.getElementById('erro-login-dono');
+
+            if (usuario === SUPER_ADM_USER && senha === SUPER_ADM_PASS) {
+                erroEl.classList.add('hidden');
+                sessao = { tipo: 'adm', nome: 'Adm07' };
+                salvarSessao();
+                fecharModalLogin();
+                atualizarInterfaceSessao();
+                mostrarNotificacao('Modo Super Adm ativado!', 'sucesso');
+            } else if (usuario === ADMIN_USER && senha === ADMIN_PASS) {
+                erroEl.classList.add('hidden');
+                sessao = { tipo: 'dono', nome: 'Fabiano' };
+                salvarSessao();
+                fecharModalLogin();
+                atualizarInterfaceSessao();
+                mostrarNotificacao('Modo Admin (Dono) ativado!', 'sucesso');
+            } else {
+                erroEl.classList.remove('hidden');
+            }
+        }
+
+        function sairDaConta() {
+            sessao = null;
+            salvarSessao();
+            atualizarInterfaceSessao();
+            mostrarNotificacao('Você saiu da conta.', 'info');
+        }
+
+        function atualizarInterfaceSessao() {
+            const areaUsuario = document.getElementById('area-usuario-header');
+            const barraAdmin = document.getElementById('barra-admin');
+            const btnLogo = document.getElementById('btn-admin-logo');
+            const btnCategorias = document.getElementById('btn-admin-categorias');
+            const labelModo = document.getElementById('label-modo-admin');
+            const saudacaoBarra = document.getElementById('saudacao-barra-admin');
+            const inputNomeCarrinho = document.getElementById('nome-cliente');
+
+            if (sessao && sessao.tipo === 'adm') {
+                barraAdmin.classList.remove('hidden');
+                btnLogo.classList.remove('hidden');
+                btnCategorias.classList.remove('hidden');
+                labelModo.textContent = 'Modo Super Adm ativo';
+                saudacaoBarra.innerHTML = 'Bem-vindo, <strong>Adm07</strong>';
+                areaUsuario.innerHTML = `
+                    <span class="hidden sm:inline text-xs font-bold text-blue-400">Olá, Adm07</span>
+                    <button type="button" onclick="sairDaConta()" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold border border-red-500/30 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i>Sair
+                    </button>
+                `;
+            } else if (sessao && sessao.tipo === 'dono') {
+                barraAdmin.classList.remove('hidden');
+                btnLogo.classList.add('hidden');
+                btnCategorias.classList.add('hidden');
+                labelModo.textContent = 'Modo Admin ativo';
+                saudacaoBarra.innerHTML = 'Bem-vindo, <strong>Fabiano</strong> (Dono)';
+                areaUsuario.innerHTML = `
+                    <span class="hidden sm:inline text-xs font-bold text-blue-400">Olá, Fabiano</span>
+                    <button type="button" onclick="sairDaConta()" class="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold border border-red-500/30 cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i>Sair
+                    </button>
+                `;
+            } else if (sessao && sessao.tipo === 'cliente') {
+                barraAdmin.classList.add('hidden');
+                if (inputNomeCarrinho) inputNomeCarrinho.value = sessao.nome;
+                areaUsuario.innerHTML = `
+                    <span class="hidden sm:inline text-xs font-bold text-zinc-200">Olá, ${sessao.nome}</span>
+                    <button type="button" onclick="sairDaConta()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">
+                        Sair
+                    </button>
+                `;
+            } else {
+                barraAdmin.classList.add('hidden');
+                areaUsuario.innerHTML = `
+                    <button type="button" onclick="abrirModalLogin()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-user text-blue-400"></i><span>Entrar</span>
+                    </button>
+                `;
+            }
+            renderizarProdutos();
+        }
+
+        // PAINEL DE PRODUTOS (DONO / ADM07)
+        function atualizarSelectCategoriasProduto() {
+            const select = document.getElementById('prod-categoria');
+            if (!select) return;
+            const atual = select.value;
+            select.innerHTML = CATEGORIAS.map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
+            if (atual && CATEGORIAS.some(c => c.id === atual)) select.value = atual;
+        }
+
+        function alternarCampoPromo() {
+            const checked = document.getElementById('prod-em-promocao').checked;
+            document.getElementById('campo-preco-promo').classList.toggle('hidden', !checked);
+        }
+
+        function abrirModalProduto(idProduto = null, iniciarEmPromo = false) {
+            atualizarSelectCategoriasProduto();
+            const modal = document.getElementById('modal-produto');
+            const titulo = document.getElementById('titulo-modal-produto');
+            const btnExcluir = document.getElementById('btn-excluir-produto');
+
+            if (idProduto) {
+                const p = PRODUTOS.find(item => item.id === idProduto);
+                if (!p) return;
+                titulo.textContent = 'Editar Produto';
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-nome').value = p.nome;
+                document.getElementById('prod-categoria').value = p.categoria;
+                document.getElementById('prod-preco').value = p.preco;
+                document.getElementById('prod-em-promocao').checked = !!p.emPromocao;
+                document.getElementById('prod-preco-promo').value = p.precoPromocional || '';
+                document.getElementById('prod-tamanhos').value = (p.tamanhos || []).join(', ');
+                document.getElementById('prod-descricao').value = p.descricao || '';
+                document.getElementById('prod-imagem').value = p.imagem || '';
+                document.getElementById('prod-disponivel').checked = p.disponivel !== false;
+                btnExcluir.classList.remove('hidden');
+            } else {
+                titulo.textContent = iniciarEmPromo ? 'Novo Produto em Promoção' : 'Novo Produto';
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-nome').value = '';
+                document.getElementById('prod-categoria').value = CATEGORIAS[0].id;
+                document.getElementById('prod-preco').value = '';
+                document.getElementById('prod-em-promocao').checked = iniciarEmPromo;
+                document.getElementById('prod-preco-promo').value = '';
+                document.getElementById('prod-tamanhos').value = 'P, M, G, GG';
+                document.getElementById('prod-descricao').value = '';
+                document.getElementById('prod-imagem').value = '';
+                document.getElementById('prod-disponivel').checked = true;
+                btnExcluir.classList.add('hidden');
+            }
+
+            alternarCampoPromo();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalProduto() {
+            const modal = document.getElementById('modal-produto');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processarUploadProduto(event) {
+            const arquivo = event.target.files[0];
+            if (!arquivo) return;
+            const leitor = new FileReader();
+            leitor.onload = function(e) {
+                document.getElementById('prod-imagem').value = e.target.result;
+                mostrarNotificacao('Foto carregada! Clique em "Salvar Produto".', 'sucesso');
+            };
+            leitor.readAsDataURL(arquivo);
+        }
+
+        function salvarProdutoFormulario(event) {
+            event.preventDefault();
+            const idVal = document.getElementById('prod-id').value;
+            const nome = document.getElementById('prod-nome').value.trim();
+            const categoria = document.getElementById('prod-categoria').value;
+            const preco = parseFloat(document.getElementById('prod-preco').value) || 0;
+            const emPromocao = document.getElementById('prod-em-promocao').checked;
+            const precoPromocional = emPromocao ? (parseFloat(document.getElementById('prod-preco-promo').value) || null) : null;
+            const tamanhos = document.getElementById('prod-tamanhos').value.split(',').map(t => t.trim()).filter(Boolean);
+            const descricao = document.getElementById('prod-descricao').value.trim();
+            const imagem = document.getElementById('prod-imagem').value.trim() || 'img/sem-foto.jpg';
+            const disponivel = document.getElementById('prod-disponivel').checked;
+
+            if (emPromocao && (!precoPromocional || precoPromocional >= preco)) {
+                mostrarNotificacao('O preço promocional deve ser menor que o preço normal.', 'erro');
+                return;
+            }
+
+            if (idVal) {
+                const idx = PRODUTOS.findIndex(p => p.id === Number(idVal));
+                if (idx !== -1) {
+                    PRODUTOS[idx] = { ...PRODUTOS[idx], nome, categoria, preco, emPromocao, precoPromocional, tamanhos, descricao, imagem, disponivel };
+                }
+                mostrarNotificacao('Produto atualizado com sucesso!', 'sucesso');
+            } else {
+                const novoId = PRODUTOS.length > 0 ? Math.max(...PRODUTOS.map(p => p.id)) + 1 : 1;
+                PRODUTOS.unshift({ id: novoId, nome, categoria, preco, emPromocao, precoPromocional, tamanhos, descricao, imagem, disponivel });
+                mostrarNotificacao('Produto adicionado ao catálogo!', 'sucesso');
+            }
+
+            salvarProdutos(PRODUTOS);
+            atualizarBotoesFiltroCategoria();
+            renderizarProdutos();
+            fecharModalProduto();
+        }
+
+        function excluirProdutoAtual() {
+            const idVal = Number(document.getElementById('prod-id').value);
+            if (!idVal) return;
+            PRODUTOS = PRODUTOS.filter(p => p.id !== idVal);
+            salvarProdutos(PRODUTOS);
+            atualizarBotoesFiltroCategoria();
+            renderizarProdutos();
+            fecharModalProduto();
+            mostrarNotificacao('Produto excluído.', 'info');
+        }
+
+        // LOGO (EXCLUSIVO ADM07)
+        function abrirModalLogo() {
+            const logoAtual = localStorage.getItem(STORAGE_KEY_LOGO) || LOGO_PADRAO;
+            document.getElementById('input-logo-url').value = logoAtual;
+            document.getElementById('preview-logo-modal').src = logoAtual;
+            const modal = document.getElementById('modal-logo');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalLogo() {
+            const modal = document.getElementById('modal-logo');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processarUploadLogo(event) {
+            const arquivo = event.target.files[0];
+            if (!arquivo) return;
+            const leitor = new FileReader();
+            leitor.onload = function(e) {
+                document.getElementById('input-logo-url').value = e.target.result;
+                document.getElementById('preview-logo-modal').src = e.target.result;
+                mostrarNotificacao('Logo carregada! Clique em "Salvar Logo".', 'sucesso');
+            };
+            leitor.readAsDataURL(arquivo);
+        }
+
+        function salvarLogoFormulario(event) {
+            event.preventDefault();
+            const novaLogo = document.getElementById('input-logo-url').value.trim() || LOGO_PADRAO;
+            try {
+                localStorage.setItem(STORAGE_KEY_LOGO, novaLogo);
+                aplicarLogo(novaLogo);
+                fecharModalLogo();
+                mostrarNotificacao('Logo atualizada com sucesso!', 'sucesso');
+            } catch (e) {
+                mostrarNotificacao('Imagem muito grande para salvar localmente.', 'erro');
+            }
+        }
+
+        function restaurarLogoPadrao() {
+            localStorage.removeItem(STORAGE_KEY_LOGO);
+            aplicarLogo(LOGO_PADRAO);
+            document.getElementById('input-logo-url').value = LOGO_PADRAO;
+            document.getElementById('preview-logo-modal').src = LOGO_PADRAO;
+            mostrarNotificacao('Logo padrão restaurada!', 'sucesso');
+        }
+
+        // CATEGORIAS (EXCLUSIVO ADM07)
+        function abrirModalCategorias() {
+            renderizarListaCategoriasAdmin();
+            const modal = document.getElementById('modal-categorias');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function fecharModalCategorias() {
+            const modal = document.getElementById('modal-categorias');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function gerarSlugCategoria(texto) {
+            return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        function adicionarNovaCategoria(event) {
+            event.preventDefault();
+            const input = document.getElementById('input-nova-cat-nome');
+            const titulo = input.value.trim();
+            if (!titulo) return;
+
+            const id = gerarSlugCategoria(titulo);
+            if (!id || CATEGORIAS.some(c => c.id === id)) {
+                mostrarNotificacao('Essa categoria já existe!', 'erro');
+                return;
+            }
+
+            CATEGORIAS.push({ id, titulo, icone: 'fa-tag', cor: 'text-fcmBlue' });
+            salvarCategorias(CATEGORIAS);
+            input.value = '';
+            atualizarSelectCategoriasProduto();
+            atualizarBotoesFiltroCategoria();
+            renderizarListaCategoriasAdmin();
+            renderizarProdutos();
+            mostrarNotificacao(`Categoria "${titulo}" criada!`, 'sucesso');
+        }
+
+        function removerCategoria(id) {
+            const base = ['conjuntos', 'camisas', 'bermudas', 'tenis'];
+            if (base.includes(id)) {
+                mostrarNotificacao('Categorias principais não podem ser removidas.', 'erro');
+                return;
+            }
+            CATEGORIAS = CATEGORIAS.filter(c => c.id !== id);
+            if (categoriaAtual === id) categoriaAtual = 'todos';
+            salvarCategorias(CATEGORIAS);
+            atualizarSelectCategoriasProduto();
+            atualizarBotoesFiltroCategoria();
+            renderizarListaCategoriasAdmin();
+            renderizarProdutos();
+            mostrarNotificacao('Categoria removida.', 'info');
+        }
+
+        function renderizarListaCategoriasAdmin() {
+            const lista = document.getElementById('lista-categorias-admin');
+            if (!lista) return;
+            const base = ['conjuntos', 'camisas', 'bermudas', 'tenis'];
+            lista.innerHTML = CATEGORIAS.map(c => {
+                const ehBase = base.includes(c.id);
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid ${c.icone || 'fa-tag'} ${c.cor || 'text-fcmBlue'}"></i>
+                            <span class="text-sm font-semibold text-zinc-800">${c.titulo}</span>
+                        </div>
+                        ${ehBase ? `<span class="text-[10px] font-bold uppercase text-zinc-400">Padrão</span>` : `
+                            <button type="button" onclick="removerCategoria('${c.id}')" class="text-xs font-bold text-fcmRed hover:underline cursor-pointer">
+                                Excluir
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // INICIALIZAÇÃO
+        window.addEventListener('DOMContentLoaded', () => {
+            carregarLogoSalva();
+            aplicarLinksWhatsApp();
+            atualizarSelectCategoriasProduto();
+            atualizarBotoesFiltroCategoria();
+            carregarSessao();
+            atualizarCarrinhoUI();
+        });
+    </script>
+</body>
+</html>
